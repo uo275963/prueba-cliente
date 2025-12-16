@@ -95,3 +95,44 @@ const Session = {
 
 // Inicializar leyendo sessionStorage al cargar el script
 Session.load();
+
+(function () {
+  // Logout global usado por el enlace en [src/index.html](src/index.html)
+  async function logout() {
+    try {
+      // Intentar notificar al backend (si implementado)
+      if (typeof API !== "undefined" && typeof API.logout === "function") {
+        await API.logout();
+      }
+    } catch (e) {
+      console.warn("Error notifying backend during logout:", e);
+    } finally {
+      // Limpiar sesión
+      if (
+        typeof Session !== "undefined" &&
+        typeof Session.clearSession === "function"
+      ) {
+        Session.clearSession();
+      }
+
+      // Determinar URL correcta del login dentro de la carpeta /src/
+      const path = window.location.pathname || "";
+      let loginUrl = "/login.html"; // fallback
+
+      const srcIndex = path.indexOf("/src/");
+      if (srcIndex !== -1) {
+        // Si la ruta contiene /src/, reconstruir hasta el prefijo y apuntar a /src/login.html
+        const base = path.substring(0, srcIndex);
+        loginUrl = base + "/src/login.html";
+      } else if (path.includes("/views/")) {
+        // Si estamos en /.../views/... intentar reemplazar la parte /views/... por /src/login.html
+        loginUrl = path.replace(/\/views\/.*$/, "/src/login.html");
+      }
+
+      window.location.href = loginUrl;
+    }
+  }
+
+  // Exponer la función globalmente para el onclick en el HTML
+  window.logout = logout;
+})();
