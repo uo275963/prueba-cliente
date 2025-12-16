@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Incidencias</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Cabecera -->
+    <header class="bg-primary text-white py-4">
+        <div class="container">
+            <h1 class="mb-0">Sistema de Gestión de Incidencias</h1>
+            <p class="mb-0">Universidad de Oviedo - Tecnologías Web</p>
+        </div>
+    </header>
+
+    <!-- Navegación -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">HOME</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <!-- Información del usuario (solo visible si hay sesión) -->
+                    <li class="navbar-text me-3" id="userInfo" style="display: none;"></li>
+                    
+                    <!-- Opciones para USUARIO -->
+                    <li class="nav-item" data-role="USUARIO" style="display: none;">
+                        <a class="nav-link" href="views/usuario/mis-incidencias.html">Mis Incidencias</a>
+                    </li>
+                    <li class="nav-item" data-role="USUARIO" style="display: none;">
+                        <a class="nav-link" href="views/usuario/nueva-incidencia.html">Nueva Incidencia</a>
+                    </li>
+                    
+                    <!-- Opciones para TECNICO -->
+                    <li class="nav-item" data-role="TECNICO" style="display: none;">
+                        <a class="nav-link" href="views/tecnico/incidencias-asignadas.html">Mis Asignaciones</a>
+                    </li>
+                    
+                    <!-- Opciones para ADMINISTRADOR -->
+                    <li class="nav-item" data-role="ADMINISTRADOR" style="display: none;">
+                        <a class="nav-link" href="views/admin/todas-incidencias.html">Todas las Incidencias</a>
+                    </li>
+                    <li class="nav-item" data-role="ADMINISTRADOR" style="display: none;">
+                        <a class="nav-link" href="views/admin/usuarios.html">Usuarios</a>
+                    </li>
+                    <li class="nav-item" data-role="ADMINISTRADOR" style="display: none;">
+                        <a class="nav-link" href="views/admin/estadisticas.html">Estadísticas</a>
+                    </li>
+                    
+                    <!-- Login/Logout -->
+                    <li class="nav-item" id="loginLink">
+                        <a class="nav-link btn btn-outline-primary" href="login.html">Iniciar Sesión</a>
+                    </li>
+                    <li class="nav-item" id="logoutLink" style="display: none;">
+                        <a class="nav-link btn btn-outline-danger" href="#" onclick="logout(); return false;">Cerrar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="container my-5">
+        <!-- Sección de bienvenida -->
+        <section class="row mb-5">
+            <article class="col-12 text-center">
+                <h2 class="display-4 mb-4">Bienvenido al Sistema de Incidencias</h2>
+                <p class="lead text-muted">
+                    Gestiona eficientemente las incidencias informáticas de tu empresa
+                </p>
+            </article>
+        </section>
+
+        <!-- Contenido para usuarios no autenticados -->
+        <section id="guestContent" class="row g-4">
+            <article class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-person-circle text-primary" viewBox="0 0 16 16">
+                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+                                <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title h5">Usuarios</h3>
+                        <p class="card-text">
+                            Reporta incidencias, consulta su estado y añade comentarios para mantener informado al equipo técnico.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-wrench text-success" viewBox="0 0 16 16">
+                                <path d="M.102 2.223A3.004 3.004 0 0 0 3.78 5.897l6.341 6.252A3.003 3.003 0 0 0 13 16a3 3 0 1 0-.851-5.878L5.897 3.781A3.004 3.004 0 0 0 2.223.1a3 3 0 0 0-.12 2.123zm11.724 9.608a.5.5 0 0 0 .546-.053l1.653-1.653a.5.5 0 0 0-.053-.546l-1.829-1.829L10.5 9.5l1.326 2.331z"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title h5">Técnicos</h3>
+                        <p class="card-text">
+                            Gestiona las incidencias asignadas, actualiza su estado y proporciona soluciones eficientes.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-shield-check text-danger" viewBox="0 0 16 16">
+                                <path d="M5.338 1.59a61.44 61.44 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.725 10.725 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a.55.55 0 0 0 .101.025.615.615 0 0 0 .1-.025c.076-.023.174-.061.294-.118.24-.113.547-.29.893-.533a10.726 10.726 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.775 11.775 0 0 1-2.517 2.453 7.159 7.159 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7.158 7.158 0 0 1-1.048-.625 11.777 11.777 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 62.456 62.456 0 0 1 5.072.56z"/>
+                                <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title h5">Administradores</h3>
+                        <p class="card-text">
+                            Supervisa el sistema completo, gestiona usuarios y consulta estadísticas detalladas.
+                        </p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Contenido para usuarios autenticados -->
+        <section id="authenticatedContent" class="row" style="display: none;">
+            <article class="col-12">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h2 class="card-title">Panel de Usuario</h2>
+                        <p class="card-text" id="welcomeMessage"></p>
+                        
+                        <div class="row mt-4" id="quickActions">
+                            <!-- Las acciones rápidas se generarán dinámicamente según el rol -->
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Características del sistema -->
+        <section class="row mt-5">
+            <article class="col-12">
+                <h2 class="text-center mb-4">Características del Sistema</h2>
+            </article>
+            
+            <article class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-lightning-charge text-warning" viewBox="0 0 16 16">
+                            <path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z"/>
+                        </svg>
+                    </div>
+                    <h4 class="h6">Gestión Rápida</h4>
+                    <p class="text-muted small">Reporta y gestiona incidencias en segundos</p>
+                </div>
+            </article>
+
+            <article class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-chat-dots text-info" viewBox="0 0 16 16">
+                            <path d="M5 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
+                            <path d="m2.165 15.803.02-.004c1.83-.363 2.948-.842 3.468-1.105A9.06 9.06 0 0 0 8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6a10.437 10.437 0 0 1-.524 2.318l-.003.011a10.722 10.722 0 0 1-.244.637c-.079.186.074.394.273.362a21.673 21.673 0 0 0 .693-.125zm.8-3.108a1 1 0 0 0-.287-.801C1.618 10.83 1 9.468 1 8c0-3.192 3.004-6 7-6s7 2.808 7 6c0 3.193-3.004 6-7 6a8.06 8.06 0 0 1-2.088-.272 1 1 0 0 0-.711.074c-.387.196-1.24.57-2.634.893a10.97 10.97 0 0 0 .398-2z"/>
+                        </svg>
+                    </div>
+                    <h4 class="h6">Comunicación Fluida</h4>
+                    <p class="text-muted small">Añade comentarios y mantente informado</p>
+                </div>
+            </article>
+
+            <article class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-bar-chart text-primary" viewBox="0 0 16 16">
+                            <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z"/>
+                        </svg>
+                    </div>
+                    <h4 class="h6">Estadísticas</h4>
+                    <p class="text-muted small">Visualiza métricas y rendimiento</p>
+                </div>
+            </article>
+
+            <article class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-lock text-success" viewBox="0 0 16 16">
+                            <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+                        </svg>
+                    </div>
+                    <h4 class="h6">Seguridad</h4>
+                    <p class="text-muted small">Sistema con autenticación por tokens</p>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Panel informativo -->
+    <aside class="bg-light py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h3 class="h5">Sobre el Sistema</h3>
+                    <p class="text-muted small">
+                        Este sistema permite a los trabajadores reportar problemas con equipos informáticos 
+                        y al personal técnico gestionarlos de manera eficiente.
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h3 class="h5">Categorías de Incidencias</h3>
+                    <ul class="list-unstyled text-muted small">
+                        <li>• Internet y Conectividad</li>
+                        <li>• Telefonía</li>
+                        <li>• Equipos Informáticos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Pie de página -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-2">&copy; 2025 Universidad de Oviedo - Tecnologías Web</p>
+            <p class="mb-0 small text-muted">Sistema de Gestión de Incidencias - Práctica 2</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Scripts de la aplicación -->
+    <script src="js/session.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>
