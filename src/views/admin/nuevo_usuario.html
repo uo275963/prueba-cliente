@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alta Usuario — Admin</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity=""
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div data-include="./navbar.html"></div>
+    <script src="../../js/include-html.js"></script>
+
+    <div class="container py-4">
+      <div id="alerts"></div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4">Alta de nuevo empleado</h1>
+      </div>
+
+      <form id="altaForm" class="row g-3" novalidate>
+        <div class="col-md-6">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input type="text" class="form-control" id="nombre" required />
+        </div>
+        <div class="col-md-6">
+          <label for="apellidos" class="form-label">Apellidos</label>
+          <input type="text" class="form-control" id="apellidos" required />
+        </div>
+        <div class="col-md-4">
+          <label for="dni" class="form-label">DNI</label>
+          <input type="text" class="form-control" id="dni" required />
+        </div>
+        <div class="col-md-4">
+          <label for="rol" class="form-label">Rol</label>
+          <select id="rol" class="form-select" required>
+            <option value="usuario">Usuario</option>
+            <option value="tecnico">Técnico</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <button id="submitBtn" class="btn btn-primary">Dar de alta</button>
+          <a href="usuarios.html" class="btn btn-link">Cancelar</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal para mostrar contraseña generada (no cerrable salvo con el botón) -->
+    <div
+      class="modal fade"
+      id="pwModal"
+      tabindex="-1"
+      aria-hidden="true"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Alta completada</h5>
+            <!-- cierre deshabilitado: usar solo 'Ir a la lista de usuarios' -->
+          </div>
+          <div class="modal-body">
+            <p>Contraseña generada para el usuario:</p>
+            <pre id="generatedPw" class="bg-light p-2"></pre>
+            <div class="form-text">Cópiala ahora: no podrá verse de nuevo.</div>
+          </div>
+          <div class="modal-footer">
+            <a id="goListBtn" href="usuarios.html" class="btn btn-primary"
+              >Ir a la lista de usuarios</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const endpoint = "http://localhost:8090/prac1/api/users";
+      const alerts = document.getElementById("alerts");
+      const altaForm = document.getElementById("altaForm");
+
+      function showAlert(type, msg) {
+        alerts.innerHTML = `<div class="alert alert-${type}" role="alert">${msg}</div>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>\"']/g, function (c) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          }[c];
+        });
+      }
+
+      // Nota: la contraseña la genera el backend y la devuelve en la respuesta.
+
+      altaForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const nombre = document.getElementById("nombre").value.trim();
+        const apellidos = document.getElementById("apellidos").value.trim();
+        const dni = document.getElementById("dni").value.trim();
+        const rol = document.getElementById("rol").value;
+
+        if (!nombre || !apellidos || !dni) {
+          showAlert("warning", "Rellena todos los campos obligatorios.");
+          return;
+        }
+
+        showAlert("info", "Enviando solicitud de alta...");
+
+        try {
+          // Obtener token si existe
+          const token =
+            typeof Session !== "undefined" &&
+            typeof Session.getToken === "function"
+              ? Session.getToken()
+              : null;
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            credentials: "include",
+            headers: Object.assign(
+              { "Content-Type": "application/json" },
+              token ? { Authorization: `Bearer ${token}` } : {}
+            ),
+            // No enviamos password: el backend la genera y la devuelve
+            body: JSON.stringify({ nombre, apellidos, dni, rol }),
+          });
+
+          if (!res.ok) {
+            const txt = await res.text().catch(() => res.statusText);
+            showAlert("danger", `Error ${res.status}: ${escapeHtml(txt)}`);
+            return;
+          }
+
+          // Intentar leer la respuesta JSON y extraer la contraseña generada
+          let data = {};
+          try {
+            data = await res.json();
+          } catch (err) {
+            // respuesta vacía o no JSON
+          }
+
+          const pwCandidates = [
+            "plainPassword",
+            "password",
+            "pw",
+            "generatedPassword",
+            "clave",
+            "contrasena",
+            "pass",
+          ];
+          let generated = null;
+          for (const k of pwCandidates) {
+            if (
+              data &&
+              Object.prototype.hasOwnProperty.call(data, k) &&
+              data[k]
+            ) {
+              generated = data[k];
+              break;
+            }
+          }
+
+          if (generated) {
+            document.getElementById("generatedPw").textContent = generated;
+            const modalEl = document.getElementById("pwModal");
+            const bsModal = new bootstrap.Modal(modalEl, {
+              backdrop: "static",
+              keyboard: false,
+            });
+            bsModal.show();
+            showAlert(
+              "success",
+              "Alta realizada. Copia la contraseña antes de continuar."
+            );
+          } else {
+            showAlert(
+              "success",
+              "Alta realizada. La contraseña ha sido generada por el servidor (se habrá enviado por correo o devuelto en la respuesta)."
+            );
+          }
+        } catch (err) {
+          console.error(err);
+          showAlert("danger", "No se pudo conectar al servidor.");
+        }
+      });
+    </script>
+
+    <script src="../../js/session.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+      integrity=""
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

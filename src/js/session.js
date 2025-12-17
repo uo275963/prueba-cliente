@@ -137,4 +137,26 @@ Session.load();
 
   // Exponer la función globalmente para el onclick en el HTML
   window.logout = logout;
+  // Delegated listener: captura clicks en botones `#logoutBtn` aunque
+  // la barra de navegación se haya incluido dinámicamente después.
+  document.addEventListener("click", function (e) {
+    try {
+      const closest =
+        e.target && e.target.closest ? e.target.closest("#logoutBtn") : null;
+      const isLogout = closest || (e.target && e.target.id === "logoutBtn");
+      if (!isLogout) return;
+
+      if (typeof window.logout === "function") {
+        window.logout();
+      } else if (
+        typeof Session !== "undefined" &&
+        typeof Session.clearSession === "function"
+      ) {
+        Session.clearSession();
+        window.location.href = "/login.html";
+      }
+    } catch (err) {
+      console.warn("Error handling delegated logout click:", err);
+    }
+  });
 })();
