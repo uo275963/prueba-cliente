@@ -68,7 +68,9 @@ const Session = {
 
   // Verificar si hay sesión activa
   isAuthenticated() {
-    return this.token !== null && this.usuario !== null;
+    // Soportar sesiones basadas en cookies: considerar autenticado
+    // si existe el objeto `usuario` incluso cuando `token` sea null.
+    return this.usuario !== null;
   },
 
   // Obtener el token para las peticiones
