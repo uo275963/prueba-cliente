@@ -56,7 +56,8 @@ document.addEventListener("DOMContentLoaded", function () {
             null)) ||
         null;
 
-      if (!token || !usuario) {
+      // Aceptar respuestas donde no exista token pero sí el usuario
+      if (!usuario) {
         console.warn("Respuesta de login inesperada:", response);
         showError("Error en la respuesta del servidor");
         submitButton.disabled = false;

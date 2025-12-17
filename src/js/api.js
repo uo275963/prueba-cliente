@@ -5,12 +5,19 @@ const API = {
   // Realizar login
   async login(dni, password) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      // Enviar como form-urlencoded al endpoint /login y permitir cookies
+      const params = new URLSearchParams();
+      params.append("dni", dni);
+      params.append("passwd", password); // el backend espera 'passwd' según tu curl
+
+      const response = await fetch(`${API_BASE_URL}/login`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: JSON.stringify({ dni, password }),
+        body: params.toString(),
+        credentials: "include", // <-- importante: permitir cookies (JSESSIONID)
       });
 
       if (!response.ok) {
@@ -21,7 +28,29 @@ const API = {
       }
 
       const data = await response.json();
-      return data; // { token, usuario: { dni, nombre, apellidos, rol } }
+
+      // Si el backend usa sesión por cookie, recuperar info de usuario
+      let usuario = null;
+      try {
+        const usersRes = await fetch(`${API_BASE_URL}/api/users`, {
+          credentials: "include",
+        });
+        if (usersRes.ok) {
+          const users = await usersRes.json();
+          if (Array.isArray(users)) {
+            usuario = users.find((u) => (u.dni || u.DNI) === dni) || null;
+          }
+        }
+      } catch (e) {
+        console.warn("No se pudo obtener lista de usuarios tras login:", e);
+      }
+
+      // Normalizar respuesta para que login.js siga funcionando
+      return {
+        token: data.token || data.accessToken || null,
+        usuario: usuario || data.usuario || null,
+        raw: data,
+      };
     } catch (error) {
       console.error("Error en login:", error);
       throw error;
@@ -39,6 +68,7 @@ const API = {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        credentials: "include",
       });
     } catch (error) {
       console.error("Error en logout:", error);
@@ -49,15 +79,19 @@ const API = {
   async fetchWithAuth(url, options = {}) {
     const token = Session.getToken();
 
-    if (!token) {
-      throw new Error("No hay sesión activa");
+    if (!token && !options.credentials) {
+      // si no hay token, igual enviar cookies si el backend usa sesión por cookie
+      options.credentials = "include";
+    } else if (!options.credentials) {
+      options.credentials = "include";
     }
 
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...options.headers,
-    };
+    // Construir headers sin incluir Authorization si no hay token
+    const headers = Object.assign(
+      { "Content-Type": "application/json" },
+      options.headers || {}
+    );
+    if (token) headers.Authorization = `Bearer ${token}`;
 
     const response = await fetch(url, {
       ...options,
