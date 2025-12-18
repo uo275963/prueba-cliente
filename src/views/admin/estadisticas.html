@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stat-card {
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <div data-include="./navbar.html"></div>
+    <script src="../../js/include-html.js"></script>
+
+    <main class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h4">Estadísticas del Sistema</h1>
+                <p class="text-muted mb-0">Panel de control y métricas</p>
+            </div>
+            <div>
+                <button id="btnActualizar" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-clockwise"></i> Actualizar
+                </button>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div id="alertContainer"></div>
+
+        <!-- Loading -->
+        <div id="loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-3">Cargando estadísticas...</p>
+        </div>
+
+        <!-- Contenido de estadísticas -->
+        <div id="estadisticasContainer" class="d-none">
+            <!-- Tarjetas de resumen -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Total Incidencias</h6>
+                                    <h2 id="totalIncidencias" class="mb-0">0</h2>
+                                </div>
+                                <i class="bi bi-clipboard-data stat-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Incidencias Resueltas</h6>
+                                    <h2 id="incidenciasResueltas" class="mb-0">0</h2>
+                                </div>
+                                <i class="bi bi-check-circle stat-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-warning text-dark">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Incidencias Abiertas</h6>
+                                    <h2 id="incidenciasAbiertas" class="mb-0">0</h2>
+                                </div>
+                                <i class="bi bi-exclamation-triangle stat-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title">Tiempo Medio Resolución</h6>
+                                    <h2 id="tiempoMedio" class="mb-0">0h</h2>
+                                </div>
+                                <i class="bi bi-clock stat-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Incidencias por Estado</h5>
+                            <div class="chart-container">
+                                <canvas id="chartEstado"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Incidencias por Categoría</h5>
+                            <div class="chart-container">
+                                <canvas id="chartCategoria"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incidencia más antigua no resuelta -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Incidencia más antigua pendiente</h5>
+                    <div id="incidenciaAntiguaContainer">
+                        <div class="text-center py-3">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Buscando incidencias pendientes...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de distribución -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Distribución Detallada</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Estado</th>
+                                    <th>Cantidad</th>
+                                    <th>Porcentaje</th>
+                                    <th>Barra</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDistribucion">
+                                <!-- Se llenará dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto bg-light py-3">
+        <div class="container text-center small text-muted">
+            Universidad de Oviedo - Tecnologías Web
+        </div>
+    </footer>
+
+    <script src="../../js/session.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script>
+        // Elementos del DOM
+        const elementos = {
+            loading: document.getElementById('loading'),
+            container: document.getElementById('estadisticasContainer'),
+            alertContainer: document.getElementById('alertContainer'),
+            btnActualizar: document.getElementById('btnActualizar'),
+            totalIncidencias: document.getElementById('totalIncidencias'),
+            incidenciasResueltas: document.getElementById('incidenciasResueltas'),
+            incidenciasAbiertas: document.getElementById('incidenciasAbiertas'),
+            tiempoMedio: document.getElementById('tiempoMedio'),
+            incidenciaAntigua: document.getElementById('incidenciaAntiguaContainer'),
+            tablaDistribucion: document.getElementById('tablaDistribucion')
+        };
+
+        // Variables para gráficos
+        let chartEstado, chartCategoria;
+
+        // Mostrar alerta
+        function mostrarAlerta(tipo, mensaje) {
+            elementos.alertContainer.innerHTML = `
+                <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+                    ${mensaje}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        // Calcular porcentaje
+        function calcularPorcentaje(parcial, total) {
+            if (total === 0) return 0;
+            return Math.round((parcial / total) * 100);
+        }
+
+        // Crear barra de progreso
+        function crearBarraProgreso(porcentaje) {
+            const color = porcentaje > 70 ? 'bg-success' :
+                porcentaje > 40 ? 'bg-warning' : 'bg-danger';
+
+            return `
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar ${color}" role="progressbar" 
+                         style="width: ${porcentaje}%;" 
+                         aria-valuenow="${porcentaje}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100"></div>
+                </div>
+            `;
+        }
+
+        // Formatear tiempo
+        function formatTiempo(horas) {
+            if (!horas || horas === 0) return '0h';
+
+            if (horas < 1) {
+                const minutos = Math.round(horas * 60);
+                return `${minutos}m`;
+            } else if (horas < 24) {
+                return `${Math.round(horas)}h`;
+            } else {
+                const dias = (horas / 24).toFixed(1);
+                return `${dias}d`;
+            }
+        }
+
+        // Cargar estadísticas
+        async function cargarEstadisticas() {
+            try {
+                const stats = await API.obtenerEstadisticas();
+                mostrarEstadisticas(stats);
+
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+                mostrarAlerta('danger', `❌ Error al cargar estadísticas: ${error.message}`);
+                elementos.loading.classList.add('d-none');
+
+                // Mostrar datos de ejemplo si hay error
+                mostrarDatosEjemplo();
+            }
+        }
+
+        // Mostrar estadísticas
+        function mostrarEstadisticas(stats) {
+            // Normalizar categorías
+            stats.porCategoria = normalizarDatosCategoria(stats.porCategoria || {});
+            // Ocultar loading, mostrar contenido
+            elementos.loading.classList.add('d-none');
+            elementos.container.classList.remove('d-none');
+
+            // Calcular totales
+            const totalPorEstado = Object.values(stats.porEstado || {}).reduce((a, b) => a + b, 0);
+            const totalPorCategoria = Object.values(stats.porCategoria || {}).reduce((a, b) => a + b, 0);
+
+            // Actualizar tarjetas
+            elementos.totalIncidencias.textContent = totalPorEstado;
+            elementos.incidenciasResueltas.textContent = stats.porEstado?.Cerrada || 0;
+            elementos.incidenciasAbiertas.textContent = (stats.porEstado?.Abierta || 0) +
+                (stats.porEstado?.['En progreso'] || 0) +
+                (stats.porEstado?.['Pendiente de usuario'] || 0);
+            elementos.tiempoMedio.textContent = formatTiempo(stats.tiempoMedioResolucion || 0);
+
+            // Crear gráfico de estado
+            crearChartEstado(stats.porEstado || {});
+
+            // Crear gráfico de categoría
+            crearChartCategoria(stats.porCategoria || {});
+
+            // Mostrar incidencia más antigua no resuelta
+            mostrarIncidenciaAntigua(stats.incidenciaMasAntiguaNoResuelta);
+
+            // Mostrar tabla de distribución
+            mostrarTablaDistribucion(stats.porEstado || {}, totalPorEstado);
+        }
+
+        // Crear gráfico de estados
+        function crearChartEstado(datos) {
+            const ctx = document.getElementById('chartEstado').getContext('2d');
+
+            // Si ya existe un gráfico, destruirlo
+            if (chartEstado) {
+                chartEstado.destroy();
+            }
+
+            const labels = Object.keys(datos);
+            const values = Object.values(datos);
+            const colores = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'];
+
+            chartEstado = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colores,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function normalizarDatosCategoria(datos) {
+            const normalizados = {};
+
+            for (const [categoria, cantidad] of Object.entries(datos)) {
+                let catNormalizada = categoria;
+
+                // Normalizar "Telefonia" a "Telefonía"
+                if (categoria.toLowerCase().includes('telefon')) {
+                    catNormalizada = 'Telefonía';
+                }
+                // Normalizar "internet" (minúscula) a "Internet"
+                else if (categoria.toLowerCase() === 'internet') {
+                    catNormalizada = 'Internet';
+                }
+                // Normalizar "ordenador" (minúscula) a "Ordenador"
+                else if (categoria.toLowerCase() === 'ordenador') {
+                    catNormalizada = 'Ordenador';
+                }
+
+                // Sumar cantidades
+                normalizados[catNormalizada] = (normalizados[catNormalizada] || 0) + cantidad;
+            }
+
+            return normalizados;
+        }
+
+        // Crear gráfico de categorías
+        function crearChartCategoria(datos) {
+    const ctx = document.getElementById('chartCategoria').getContext('2d');
+    
+    if (chartCategoria) {
+        chartCategoria.destroy();
+    }
+
+    const labels = Object.keys(datos);
+    const values = Object.values(datos);
+    
+    // Colores para cada categoría
+    const colores = {
+        'Internet': '#FF6384',      // Rojo
+        'Telefonía': '#36A2EB',     // Azul
+        'Ordenador': '#FFCE56'      // Amarillo
+    };
+    
+    // Mapear colores según etiquetas
+    const backgroundColors = labels.map(label => colores[label] || '#CCCCCC');
+
+    chartCategoria = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Incidencias por Categoría',
+                data: values,
+                backgroundColor: backgroundColors,
+                borderColor: backgroundColors.map(color => color.replace('0.8', '1')),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false  // Ocultamos la leyenda porque las etiquetas ya están en el eje X
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.dataset.label}: ${context.parsed.y}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Cantidad'
+                    },
+                    ticks: {
+                        stepSize: 1
+                    }
+                },
+                x: {
+                    title: {
+                        display: false,
+                        text: 'Categorías'
+                    }
+                }
+            }
+        }
+    });
+}
+
+        // Mostrar incidencia más antigua no resuelta
+        function mostrarIncidenciaAntigua(incidencia) {
+            if (!incidencia) {
+                elementos.incidenciaAntigua.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> ¡No hay incidencias pendientes!
+                    </div>
+                `;
+                return;
+            }
+
+            elementos.incidenciaAntigua.innerHTML = `
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-subtitle mb-2 text-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> Pendiente desde ${API.formatFecha(incidencia.fechaCreacion)}
+                                </h6>
+                                <h5 class="card-title">${incidencia.titulo}</h5>
+                                <p class="card-text">${incidencia.descripcion?.substring(0, 150)}...</p>
+                                <div class="d-flex gap-2">
+                                    <span class="badge ${API.getEstadoClass(incidencia.estado)}">
+                                        ${incidencia.estado}
+                                    </span>
+                                    <span class="badge bg-secondary">
+                                        ${incidencia.categoria}
+                                    </span>
+                                </div>
+                            </div>
+                            <a href="../common/detalle-incidencia.html?id=${incidencia.id}" 
+                               class="btn btn-outline-warning">
+                                <i class="bi bi-arrow-right"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Mostrar tabla de distribución
+        function mostrarTablaDistribucion(datos, total) {
+            let html = '';
+
+            for (const [estado, cantidad] of Object.entries(datos)) {
+                const porcentaje = calcularPorcentaje(cantidad, total);
+
+                html += `
+                    <tr>
+                        <td>${estado}</td>
+                        <td>${cantidad}</td>
+                        <td>${porcentaje}%</td>
+                        <td width="200">
+                            ${crearBarraProgreso(porcentaje)}
+                        </td>
+                    </tr>
+                `;
+            }
+
+            elementos.tablaDistribucion.innerHTML = html;
+        }
+
+        // Mostrar datos de ejemplo (para desarrollo)
+        function mostrarDatosEjemplo() {
+            elementos.container.classList.remove('d-none');
+            elementos.loading.classList.add('d-none');
+
+            const datosEjemplo = {
+                porEstado: { 'Abierta': 5, 'En progreso': 3, 'Cerrada': 10, 'Pendiente de usuario': 2 },
+                porCategoria: { 'Internet': 8, 'Telefonia': 5, 'Ordenador': 7 },
+                tiempoMedioResolucion: 24.5
+            };
+
+            mostrarEstadisticas(datosEjemplo);
+            mostrarAlerta('warning', 'Se están mostrando datos de ejemplo. El servidor no respondió.');
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!Session.isAuthenticated()) {
+                window.location.href = '../../login.html';
+                return;
+            }
+
+            // Verificar que es administrador
+            const usuario = Session.getUsuario();
+            if (!usuario.rol.toLowerCase().includes('admin')) {
+                mostrarAlerta('danger', 'Acceso solo para administradores');
+                setTimeout(() => {
+                    window.history.back();
+                }, 2000);
+                return;
+            }
+
+            // Mostrar nombre de usuario en navbar
+            const nameText = Session.getNombreCompleto();
+            const userNameNav = document.getElementById('userNameNav');
+            if (userNameNav) userNameNav.textContent = nameText;
+
+            // Configurar botón actualizar
+            elementos.btnActualizar.addEventListener('click', cargarEstadisticas);
+
+            // Cargar estadísticas iniciales
+            cargarEstadisticas();
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
