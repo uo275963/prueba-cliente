@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://epigijon.uniovi.es/image/image_gallery?uuid=903ae5c8-b29b-430e-980d-1a19a885c736&groupId=3743853&t=1688576582973" alt="EPI Gijón logo" width="200"/>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Logo_EPI_GIJ%C3%93N.jpg/1599px-Logo_EPI_GIJ%C3%93N.jpg" alt="EPI Gijón logo" width="200"/>
 </p>
 
 # Práctica 2: Tecnologías de Cliente - Sistema de Gestión de Incidencias
