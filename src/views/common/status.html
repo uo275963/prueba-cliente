@@ -10,17 +10,20 @@
     />
     <link rel="stylesheet" href="../../css/styles.css" />
   </head>
-  <body>
+  <body class="d-flex flex-column min-vh-100">
+    <!-- Cabecera -->
     <header class="bg-primary text-white py-3">
       <div class="container">
-        <h1>Sistema de Gestión de Incidencias</h1>
+        <h1 class="h4 mb-0">Sistema de Gestión de Incidencias</h1>
       </div>
     </header>
 
-    <!-- Botón para volver a la pantalla anterior -->
-    <div class="container my-3">
-      <button id="backBtn" class="btn btn-secondary">&larr; Volver</button>
-    </div>
+    <!-- Menú -->
+    <nav class="navbar navbar-light bg-light">
+      <div class="container">
+        <button id="backBtn" class="btn btn-secondary">&larr; Volver</button>
+      </div>
+    </nav>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         const btn = document.getElementById("backBtn");
@@ -34,6 +37,7 @@
       });
     </script>
 
+    <!-- Cuerpo -->
     <main class="container my-5">
       <section class="row justify-content-center">
         <article class="col-md-8">
@@ -74,9 +78,17 @@
       </section>
     </main>
 
-    <footer class="bg-dark text-white text-center py-3 mt-5">
+    <!-- Panel informativo -->
+    <aside class="container my-3">
+      <div class="alert alert-info">
+        <small>Herramienta para verificar el estado del servidor API.</small>
+      </div>
+    </aside>
+
+    <!-- Pie -->
+    <footer class="mt-auto bg-dark text-white text-center py-3">
       <div class="container">
-        <p>&copy; 2025 Universidad de Oviedo - Tecnologías Web</p>
+        <p class="mb-0">&copy; 2025 Universidad de Oviedo - Tecnologías Web</p>
       </div>
     </footer>
 

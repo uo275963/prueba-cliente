@@ -11,36 +11,65 @@
       crossorigin="anonymous"
     />
   </head>
-  <body>
-    <div data-include="./navbar.html"></div>
+  <body class="d-flex flex-column min-vh-100">
+    <!-- Cabecera -->
+    <header class="bg-primary text-white py-3">
+      <div class="container">
+        <h1 class="h4 mb-0">Sistema de Gestión de Incidencias</h1>
+      </div>
+    </header>
+
+    <!-- Menú -->
+    <nav>
+      <div data-include="./navbar.html"></div>
+    </nav>
     <script src="../../js/include-html.js"></script>
 
-    <div class="container">
-      <div id="alerts"></div>
+    <!-- Cuerpo -->
+    <main class="container my-5">
+      <section>
+        <article>
+          <div id="alerts"></div>
 
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4">Usuarios</h1>
-        <div>
-          <button id="reloadBtn" class="btn btn-sm btn-primary">
-            Recargar
-          </button>
-        </div>
-      </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4">Usuarios</h1>
+            <div>
+              <button id="reloadBtn" class="btn btn-sm btn-primary">
+                Recargar
+              </button>
+            </div>
+          </div>
 
-      <div class="table-responsive">
-        <table id="usersTable" class="table table-striped table-hover">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Apellidos</th>
-              <th>DNI</th>
-              <th>Rol</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+          <div class="table-responsive">
+            <table id="usersTable" class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Apellidos</th>
+                  <th>DNI</th>
+                  <th>Rol</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Panel informativo -->
+    <aside class="container my-3">
+      <div class="alert alert-info">
+        <small>Gestión de usuarios del sistema.</small>
       </div>
-    </div>
+    </aside>
+
+    <!-- Pie -->
+    <footer class="mt-auto bg-light py-3">
+      <div class="container text-center small text-muted">
+        Universidad de Oviedo - Tecnologías Web
+      </div>
+    </footer>
 
     <script>
       const endpoint = "http://localhost:8090/prac1/api/users";

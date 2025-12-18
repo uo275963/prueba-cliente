@@ -11,44 +11,73 @@
       crossorigin="anonymous"
     />
   </head>
-  <body>
-    <div data-include="./navbar.html"></div>
+  <body class="d-flex flex-column min-vh-100">
+    <!-- Cabecera -->
+    <header class="bg-primary text-white py-3">
+      <div class="container">
+        <h1 class="h4 mb-0">Sistema de Gestión de Incidencias</h1>
+      </div>
+    </header>
+
+    <!-- Menú -->
+    <nav>
+      <div data-include="./navbar.html"></div>
+    </nav>
     <script src="../../js/include-html.js"></script>
 
-    <div class="container py-4">
-      <div id="alerts"></div>
+    <!-- Cuerpo -->
+    <main class="container my-5">
+      <section>
+        <article>
+          <div id="alerts"></div>
 
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4">Alta de nuevo empleado</h1>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4">Alta de nuevo empleado</h1>
+          </div>
+
+          <form id="altaForm" class="row g-3" novalidate>
+            <div class="col-md-6">
+              <label for="nombre" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="nombre" required />
+            </div>
+            <div class="col-md-6">
+              <label for="apellidos" class="form-label">Apellidos</label>
+              <input type="text" class="form-control" id="apellidos" required />
+            </div>
+            <div class="col-md-4">
+              <label for="dni" class="form-label">DNI</label>
+              <input type="text" class="form-control" id="dni" required />
+            </div>
+            <div class="col-md-4">
+              <label for="rol" class="form-label">Rol</label>
+              <select id="rol" class="form-select" required>
+                <option value="usuario">Usuario</option>
+                <option value="tecnico">Técnico</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <button id="submitBtn" class="btn btn-primary">Dar de alta</button>
+              <a href="usuarios.html" class="btn btn-link">Cancelar</a>
+            </div>
+          </form>
+        </article>
+      </section>
+    </main>
+
+    <!-- Panel informativo -->
+    <aside class="container my-3">
+      <div class="alert alert-info">
+        <small>Formulario de alta de nuevos usuarios del sistema.</small>
       </div>
+    </aside>
 
-      <form id="altaForm" class="row g-3" novalidate>
-        <div class="col-md-6">
-          <label for="nombre" class="form-label">Nombre</label>
-          <input type="text" class="form-control" id="nombre" required />
-        </div>
-        <div class="col-md-6">
-          <label for="apellidos" class="form-label">Apellidos</label>
-          <input type="text" class="form-control" id="apellidos" required />
-        </div>
-        <div class="col-md-4">
-          <label for="dni" class="form-label">DNI</label>
-          <input type="text" class="form-control" id="dni" required />
-        </div>
-        <div class="col-md-4">
-          <label for="rol" class="form-label">Rol</label>
-          <select id="rol" class="form-select" required>
-            <option value="usuario">Usuario</option>
-            <option value="tecnico">Técnico</option>
-          </select>
-        </div>
-
-        <div class="col-12">
-          <button id="submitBtn" class="btn btn-primary">Dar de alta</button>
-          <a href="usuarios.html" class="btn btn-link">Cancelar</a>
-        </div>
-      </form>
-    </div>
+    <!-- Pie -->
+    <footer class="mt-auto bg-light py-3">
+      <div class="container text-center small text-muted">
+        Universidad de Oviedo - Tecnologías Web
+      </div>
+    </footer>
 
     <!-- Modal para mostrar contraseña generada (no cerrable salvo con el botón) -->
     <div

@@ -26,165 +26,193 @@
         }
     </style>
 </head>
-<body>
-    <!-- Navbar dinámico según rol -->
-    <div data-include="navbar.html"></div>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Cabecera -->
+    <header class="bg-primary text-white py-3">
+        <div class="container">
+            <h1 class="h4 mb-0">Sistema de Gestión de Incidencias</h1>
+        </div>
+    </header>
+
+    <!-- Menú -->
+    <nav>
+        <div data-include="navbar.html"></div>
+    </nav>
     <script src="../../js/include-html.js"></script>
 
+    <!-- Cuerpo -->
     <main class="container my-4">
-        <!-- Encabezado -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 id="tituloIncidencia" class="h3">Cargando incidencia...</h1>
-                <div class="d-flex align-items-center gap-2">
-                    <span id="estadoBadge" class="badge">...</span>
-                    <span class="text-muted" id="fechaCreacion"></span>
-                    <span class="text-muted" id="idIncidencia"></span>
-                </div>
-            </div>
-            <div>
-                <a href="javascript:history.back()" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Volver
-                </a>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div id="alertContainer"></div>
-
-        <!-- Contenido principal -->
-        <div class="row">
-            <!-- Columna izquierda: Detalles y comentarios -->
-            <div class="col-lg-8">
-                <!-- Detalles de la incidencia -->
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <h5 class="card-title">Detalles</h5>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <p><strong>Categoría:</strong> <span id="categoria"></span></p>
-                                <p><strong>Solicitante:</strong> <span id="solicitante"></span></p>
-                                <p><strong>Técnico asignado:</strong> <span id="tecnico"></span></p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>Fecha creación:</strong> <span id="fechaCreacionDetalle"></span></p>
-                                <p><strong>Última actualización:</strong> <span id="fechaActualizacion"></span></p>
-                            </div>
+        <section>
+            <article>
+                <!-- Encabezado -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 id="tituloIncidencia" class="h3">Cargando incidencia...</h1>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="estadoBadge" class="badge">...</span>
+                            <span class="text-muted" id="fechaCreacion"></span>
+                            <span class="text-muted" id="idIncidencia"></span>
                         </div>
-                        <hr>
-                        <p><strong>Descripción:</strong></p>
-                        <div class="p-3 bg-light rounded" id="descripcion">
-                            Cargando...
-                        </div>
+                    </div>
+                    <div>
+                        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
                     </div>
                 </div>
 
-                <!-- Historial de estados -->
-                <div class="card mb-4" id="historialCard">
-                    <div class="card-body">
-                        <h5 class="card-title">Historial de estados</h5>
-                        <div id="historialContainer">
-                            <div class="text-center py-3">
-                                <div class="spinner-border spinner-border-sm" role="status">
-                                    <span class="visually-hidden">Cargando...</span>
+                <!-- Alertas -->
+                <div id="alertContainer"></div>
+
+                <!-- Contenido principal -->
+                <div class="row">
+                    <!-- Columna izquierda: Detalles y comentarios -->
+                    <div class="col-lg-8">
+                        <!-- Detalles de la incidencia -->
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">Detalles</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Categoría:</strong> <span id="categoria"></span></p>
+                                        <p><strong>Solicitante:</strong> <span id="solicitante"></span></p>
+                                        <p><strong>Técnico asignado:</strong> <span id="tecnico"></span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Fecha creación:</strong> <span id="fechaCreacionDetalle"></span></p>
+                                        <p><strong>Última actualización:</strong> <span id="fechaActualizacion"></span></p>
+                                    </div>
                                 </div>
-                                <p class="mt-2 text-muted">Cargando historial...</p>
+                                <hr>
+                                <p><strong>Descripción:</strong></p>
+                                <div class="p-3 bg-light rounded" id="descripcion">
+                                    Cargando...
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Historial de estados -->
+                        <div class="card mb-4" id="historialCard">
+                            <div class="card-body">
+                                <h5 class="card-title">Historial de estados</h5>
+                                <div id="historialContainer">
+                                    <div class="text-center py-3">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="visually-hidden">Cargando...</span>
+                                        </div>
+                                        <p class="mt-2 text-muted">Cargando historial...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comentarios -->
+                        <div class="card" id="comentariosCard">
+                            <div class="card-body">
+                                <h5 class="card-title">Comentarios</h5>
+                                
+                                <!-- Lista de comentarios -->
+                                <div id="comentariosContainer" class="mb-4">
+                                    <div class="text-center py-3">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="visually-hidden">Cargando...</span>
+                                        </div>
+                                        <p class="mt-2 text-muted">Cargando comentarios...</p>
+                                    </div>
+                                </div>
+
+                                <!-- Formulario para nuevo comentario (si está permitido) -->
+                                <div id="formComentarioContainer" class="d-none">
+                                    <hr>
+                                    <h6>Añadir comentario</h6>
+                                    <form id="formComentario">
+                                        <div class="mb-3">
+                                            <textarea class="form-control" id="nuevoComentario" rows="3" 
+                                                      placeholder="Escribe tu comentario aquí..." required></textarea>
+                                        </div>
+                                        <div class="d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary" id="btnEnviarComentario">
+                                                <i class="bi bi-send"></i> Enviar comentario
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Comentarios -->
-                <div class="card" id="comentariosCard">
-                    <div class="card-body">
-                        <h5 class="card-title">Comentarios</h5>
-                        
-                        <!-- Lista de comentarios -->
-                        <div id="comentariosContainer" class="mb-4">
-                            <div class="text-center py-3">
-                                <div class="spinner-border spinner-border-sm" role="status">
-                                    <span class="visually-hidden">Cargando...</span>
-                                </div>
-                                <p class="mt-2 text-muted">Cargando comentarios...</p>
-                            </div>
-                        </div>
-
-                        <!-- Formulario para nuevo comentario (si está permitido) -->
-                        <div id="formComentarioContainer" class="d-none">
-                            <hr>
-                            <h6>Añadir comentario</h6>
-                            <form id="formComentario">
-                                <div class="mb-3">
-                                    <textarea class="form-control" id="nuevoComentario" rows="3" 
-                                              placeholder="Escribe tu comentario aquí..." required></textarea>
-                                </div>
-                                <div class="d-flex justify-content-end">
-                                    <button type="submit" class="btn btn-primary" id="btnEnviarComentario">
-                                        <i class="bi bi-send"></i> Enviar comentario
+                    <!-- Columna derecha: Acciones -->
+                    <div class="col-lg-4">
+                        <!-- Cambiar estado (solo para técnicos) -->
+                        <div class="card mb-4 d-none" id="cambiarEstadoCard">
+                            <div class="card-body">
+                                <h5 class="card-title">Cambiar estado</h5>
+                                <p class="card-text">Actualiza el estado de esta incidencia.</p>
+                                
+                                <form id="formCambiarEstado">
+                                    <div class="mb-3">
+                                        <label for="nuevoEstado" class="form-label">Nuevo estado</label>
+                                        <select class="form-select" id="nuevoEstado" required>
+                                            <option value="">Seleccionar estado...</option>
+                                            <option value="En progreso">En progreso</option>
+                                            <option value="Pendiente de usuario">Pendiente de usuario</option>
+                                            <option value="Cerrada">Cerrada</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100" id="btnCambiarEstado">
+                                        Actualizar estado
                                     </button>
-                                </div>
-                            </form>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Información adicional -->
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Información</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="bi bi-info-circle text-primary"></i>
+                                        <strong>ID:</strong> <span id="infoId">-</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-person text-primary"></i>
+                                        <strong>Creada por:</strong> <span id="infoSolicitante">-</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-tools text-primary"></i>
+                                        <strong>Técnico:</strong> <span id="infoTecnico">-</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-calendar text-primary"></i>
+                                        <strong>Creación:</strong> <span id="infoFecha">-</span>
+                                    </li>
+                                    <li>
+                                        <i class="bi bi-tags text-primary"></i>
+                                        <strong>Categoría:</strong> <span id="infoCategoria">-</span>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Columna derecha: Acciones -->
-            <div class="col-lg-4">
-                <!-- Cambiar estado (solo para técnicos) -->
-                <div class="card mb-4 d-none" id="cambiarEstadoCard">
-                    <div class="card-body">
-                        <h5 class="card-title">Cambiar estado</h5>
-                        <p class="card-text">Actualiza el estado de esta incidencia.</p>
-                        
-                        <form id="formCambiarEstado">
-                            <div class="mb-3">
-                                <label for="nuevoEstado" class="form-label">Nuevo estado</label>
-                                <select class="form-select" id="nuevoEstado" required>
-                                    <option value="">Seleccionar estado...</option>
-                                    <option value="En progreso">En progreso</option>
-                                    <option value="Pendiente de usuario">Pendiente de usuario</option>
-                                    <option value="Cerrada">Cerrada</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100" id="btnCambiarEstado">
-                                Actualizar estado
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Información adicional -->
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Información</h5>
-                        <ul class="list-unstyled">
-                            <li class="mb-2">
-                                <i class="bi bi-info-circle text-primary"></i>
-                                <strong>ID:</strong> <span id="infoId">-</span>
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-person text-primary"></i>
-                                <strong>Creada por:</strong> <span id="infoSolicitante">-</span>
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-tools text-primary"></i>
-                                <strong>Técnico:</strong> <span id="infoTecnico">-</span>
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-calendar text-primary"></i>
-                                <strong>Creación:</strong> <span id="infoFecha">-</span>
-                            </li>
-                            <li>
-                                <i class="bi bi-tags text-primary"></i>
-                                <strong>Categoría:</strong> <span id="infoCategoria">-</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
+            </article>
+        </section>
     </main>
+
+    <!-- Panel informativo -->
+    <aside class="container my-3">
+        <div class="alert alert-info">
+            <small>Detalle completo de la incidencia seleccionada.</small>
+        </div>
+    </aside>
+
+    <!-- Pie -->
+    <footer class="mt-auto bg-light py-3">
+        <div class="container text-center small text-muted">
+            Universidad de Oviedo - Tecnologías Web
+        </div>
+    </footer>
 
     <!-- Scripts -->
     <script src="../../js/session.js"></script>
